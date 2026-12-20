@@ -6,6 +6,10 @@ frontend/node_modules/
 # Build output
 frontend/dist/
 
+# Vercel local link metadata
+.vercel
+frontend/.vercel
+
 # Environment variables (never commit secrets)
 .env
 backend/.env
