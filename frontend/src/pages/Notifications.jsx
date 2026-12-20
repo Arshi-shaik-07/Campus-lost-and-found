@@ -10,8 +10,8 @@ export default function Notifications() {
 
   const load = useCallback(() => {
     api.get('/notifications')
-      .then(({ data }) => setNotifications(data.notifications))
-      .catch(() => {})
+      .then(({ data }) => setNotifications(Array.isArray(data?.notifications) ? data.notifications : []))
+      .catch(() => setNotifications([]))
       .finally(() => setLoading(false));
   }, []);
 

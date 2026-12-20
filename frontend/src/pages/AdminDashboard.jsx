@@ -254,10 +254,10 @@ export default function AdminDashboard() {
       api.get('/admin/claims'),
     ])
       .then(([s, l, f, c]) => {
-        setStats(s.data);
-        setLostItems(l.data);
-        setFoundItems(f.data);
-        setClaims(c.data);
+        setStats(s.data && typeof s.data === 'object' ? s.data : null);
+        setLostItems(Array.isArray(l.data) ? l.data : []);
+        setFoundItems(Array.isArray(f.data) ? f.data : []);
+        setClaims(Array.isArray(c.data) ? c.data : []);
       })
       .catch(() => setError('Failed to load admin data.'))
       .finally(() => setLoading(false));

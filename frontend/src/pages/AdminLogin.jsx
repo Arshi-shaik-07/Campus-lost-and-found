@@ -26,7 +26,9 @@ export default function AdminLogin() {
       login(data.token, data.user);
       navigate('/admin', { replace: true });
     } catch (err) {
-      if (err.code === 'ECONNABORTED') {
+      if (err.code === 'API_NOT_CONFIGURED') {
+        setError(err.message);
+      } else if (err.code === 'ECONNABORTED') {
         setError('Request timed out. The server may be waking up or unreachable — please try again.');
       } else if (!err.response) {
         setError('Cannot connect to the API server. Check your connection or backend configuration.');

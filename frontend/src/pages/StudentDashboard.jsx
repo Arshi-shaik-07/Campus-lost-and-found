@@ -23,9 +23,9 @@ export default function StudentDashboard() {
       api.get('/claims/my-claims'),
     ])
       .then(([reportsRes, claimsRes]) => {
-        setLostItems(reportsRes.data.lostItems);
-        setFoundItems(reportsRes.data.foundItems);
-        setClaims(claimsRes.data);
+        setLostItems(Array.isArray(reportsRes.data?.lostItems) ? reportsRes.data.lostItems : []);
+        setFoundItems(Array.isArray(reportsRes.data?.foundItems) ? reportsRes.data.foundItems : []);
+        setClaims(Array.isArray(claimsRes.data) ? claimsRes.data : []);
       })
       .catch(() => setError('Failed to load your reports.'))
       .finally(() => setLoading(false));

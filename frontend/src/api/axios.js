@@ -4,6 +4,7 @@ import axios from 'axios';
 const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export const apiOrigin = API_ORIGIN;
+export const isApiConfigured = Boolean(API_ORIGIN) || import.meta.env.DEV;
 
 export function getImageUrl(imagePath) {
   if (!imagePath) return '';
@@ -25,10 +26,20 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Redirect to login on 401, but NOT for auth endpoints themselves
-// (wrong password on /auth/login should show an error, not loop back to /login)
+// Reject HTML responses on API calls (e.g. SPA fallback rewrite when VITE_API_URL is unset)
+// and redirect to login on 401 for non-auth endpoints.
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.['content-type'] || '');
+    const isHtml = contentType.includes('text/html') ||
+      (typeof response.data === 'string' && response.data.trimStart().toLowerCase().startsWith('<!doctype html'));
+    if (isHtml) {
+      const err = new Error('API server is not configured. Set VITE_API_URL to your deployed backend URL.');
+      err.code = 'API_NOT_CONFIGURED';
+      return Promise.reject(err);
+    }
+    return response;
+  },
   (error) => {
     const url = error.config?.url || '';
     const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/register-admin');

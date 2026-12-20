@@ -40,7 +40,9 @@ export default function AdminRegister() {
       setSuccess('Admin account created successfully! You can now log in.');
       setTimeout(() => navigate('/admin-login'), 2000);
     } catch (err) {
-      if (err.code === 'ECONNABORTED') {
+      if (err.code === 'API_NOT_CONFIGURED') {
+        setError(err.message);
+      } else if (err.code === 'ECONNABORTED') {
         setError('Request timed out. The server may be waking up or unreachable — please try again.');
       } else if (!err.response) {
         setError('Cannot connect to the API server. Check your connection or backend configuration.');

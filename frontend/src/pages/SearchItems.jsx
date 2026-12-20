@@ -27,8 +27,8 @@ export default function SearchItems() {
         fetchFound ? api.get(`/items/found?${params}`) : Promise.resolve({ data: [] }),
       ]);
 
-      setLostItems(fetchLost  ? lostRes.data  : []);
-      setFoundItems(fetchFound ? foundRes.data : []);
+      setLostItems(fetchLost && Array.isArray(lostRes.data) ? lostRes.data : []);
+      setFoundItems(fetchFound && Array.isArray(foundRes.data) ? foundRes.data : []);
       setActiveType(type || 'all');
     } catch {
       setLostItems([]);

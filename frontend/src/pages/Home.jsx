@@ -10,6 +10,7 @@ export default function Home() {
   const [recentFound, setRecentFound] = useState([]);
   const [stats, setStats]             = useState({ totalLost: 0, totalFound: 0, recovered: 0 });
   const [loading, setLoading]         = useState(true);
+  const [apiError, setApiError]       = useState('');
 
   useEffect(() => {
     Promise.all([
@@ -17,8 +18,8 @@ export default function Home() {
       api.get('/items/found'),
     ])
       .then(([lostRes, foundRes]) => {
-        const lost  = lostRes.data;
-        const found = foundRes.data;
+        const lost  = Array.isArray(lostRes.data)  ? lostRes.data  : [];
+        const found = Array.isArray(foundRes.data) ? foundRes.data : [];
 
         setRecentLost(lost.slice(0, 4));
         setRecentFound(found.slice(0, 4));
@@ -31,7 +32,13 @@ export default function Home() {
                     + found.filter((i) => i.status === 'Returned').length,
         });
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err?.code === 'API_NOT_CONFIGURED') {
+          setApiError('Backend API is not connected yet. Set VITE_API_URL in Vercel to load live items and enable login.');
+        } else {
+          setApiError('Unable to reach the backend server right now.');
+        }
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -45,6 +52,14 @@ export default function Home() {
   return (
     <>
       <Hero />
+
+      {apiError && (
+        <div className="container" style={{ marginTop: 20 }}>
+          <div className="alert alert-info" style={{ marginBottom: 0 }}>
+            <strong>Heads up:</strong> {apiError}
+          </div>
+        </div>
+      )}
 
       {/* Dynamic Stats */}
       <section className="stats-section">
