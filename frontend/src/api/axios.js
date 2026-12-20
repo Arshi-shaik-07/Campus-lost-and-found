@@ -43,6 +43,11 @@ api.interceptors.response.use(
   (error) => {
     const url = error.config?.url || '';
     const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/register-admin');
+    if (!API_ORIGIN && error.response?.status === 405) {
+      const cfgErr = new Error('Backend API is not connected yet. Vercel is only hosting the frontend — deploy backend/ + MongoDB Atlas and set VITE_API_URL in Vercel.');
+      cfgErr.code = 'API_NOT_CONFIGURED';
+      return Promise.reject(cfgErr);
+    }
     if (error.response?.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
