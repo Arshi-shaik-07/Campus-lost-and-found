@@ -11,6 +11,14 @@ const { createNotification } = require('./notifications');
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
+function fileToImageValue(file) {
+  if (!file) return '';
+  if (file.buffer) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+  }
+  return `/uploads/${file.filename}`;
+}
+
 const LOST_STATUSES = ['Searching', 'Recovered', 'Closed'];
 const FOUND_STATUSES = ['Unclaimed', 'Claimed', 'Returned'];
 
@@ -98,7 +106,7 @@ router.get('/lost/:id', async (req, res) => {
 router.post('/lost', protect, upload.single('image'), async (req, res) => {
   try {
     const { itemName, category, description, color, brand, lostLocation, lostDate, contactInfo } = req.body;
-    const image = req.file ? `/uploads/${req.file.filename}` : '';
+    const image = fileToImageValue(req.file);
 
     const item = await LostItem.create({
       reporter: req.user._id,
@@ -138,7 +146,7 @@ router.put('/lost/:id', protect, upload.single('image'), async (req, res) => {
 
     const fields = ['itemName', 'category', 'description', 'color', 'brand', 'lostLocation', 'lostDate', 'contactInfo', 'status'];
     fields.forEach((f) => { if (req.body[f] !== undefined) item[f] = req.body[f]; });
-    if (req.file) item.image = `/uploads/${req.file.filename}`;
+    if (req.file) item.image = fileToImageValue(req.file);
 
     await item.save();
     return res.json(item);
@@ -210,7 +218,7 @@ router.get('/found/:id', async (req, res) => {
 router.post('/found', protect, upload.single('image'), async (req, res) => {
   try {
     const { itemName, category, description, color, brand, foundLocation, foundDate, contactInfo } = req.body;
-    const image = req.file ? `/uploads/${req.file.filename}` : '';
+    const image = fileToImageValue(req.file);
 
     const item = await FoundItem.create({
       reporter: req.user._id,
@@ -250,7 +258,7 @@ router.put('/found/:id', protect, upload.single('image'), async (req, res) => {
 
     const fields = ['itemName', 'category', 'description', 'color', 'brand', 'foundLocation', 'foundDate', 'contactInfo', 'status'];
     fields.forEach((f) => { if (req.body[f] !== undefined) item[f] = req.body[f]; });
-    if (req.file) item.image = `/uploads/${req.file.filename}`;
+    if (req.file) item.image = fileToImageValue(req.file);
 
     await item.save();
     return res.json(item);

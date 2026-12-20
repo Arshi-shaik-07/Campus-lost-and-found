@@ -8,7 +8,7 @@ export const isApiConfigured = Boolean(API_ORIGIN) || import.meta.env.DEV;
 
 export function getImageUrl(imagePath) {
   if (!imagePath) return '';
-  if (/^https?:\/\//i.test(imagePath)) return imagePath;
+  if (/^(https?:|data:)/i.test(imagePath)) return imagePath;
   return `${API_ORIGIN}${imagePath}`;
 }
 

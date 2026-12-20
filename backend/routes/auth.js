@@ -4,8 +4,14 @@ const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const generateToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+const generateToken = (id) => {
+  if (!process.env.JWT_SECRET) {
+    const err = new Error('Server auth secret (JWT_SECRET) is not configured.');
+    err.status = 503;
+    throw err;
+  }
+  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+};
 
 // POST /api/auth/register  — student registration (role always = 'student')
 router.post(
@@ -38,6 +44,7 @@ router.post(
         user: { id: user._id, username: user.username, email: user.email, role: user.role },
       });
     } catch (err) {
+      if (err.status === 503) return res.status(503).json({ message: err.message });
       return res.status(500).json({ message: 'Server error during registration.' });
     }
   }
@@ -84,6 +91,7 @@ router.post(
         user: { id: user._id, username: user.username, email: user.email, role: user.role },
       });
     } catch (err) {
+      if (err.status === 503) return res.status(503).json({ message: err.message });
       return res.status(500).json({ message: 'Server error during admin registration.' });
     }
   }
@@ -121,6 +129,7 @@ router.post(
         user: { id: user._id, username: user.username, email: user.email, role: user.role },
       });
     } catch (err) {
+      if (err.status === 503) return res.status(503).json({ message: err.message });
       return res.status(500).json({ message: 'Server error during login.' });
     }
   }
